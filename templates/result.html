@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>AI Crime Intelligence Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        body{
+            margin:0;
+            padding:0;
+            font-family:Arial;
+            background:#0f172a;
+            color:white;
+        }
+
+        .navbar{
+            background:#111827;
+            padding:20px;
+            text-align:center;
+            font-size:28px;
+            font-weight:bold;
+            box-shadow:0px 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .dashboard{
+            width:90%;
+            margin:auto;
+            margin-top:30px;
+        }
+
+        .cards{
+            display:flex;
+            gap:20px;
+            flex-wrap:wrap;
+            justify-content:center;
+        }
+
+        .card{
+            background:#1e293b;
+            padding:25px;
+            width:220px;
+            border-radius:15px;
+            text-align:center;
+            box-shadow:0px 0px 15px rgba(0,0,0,0.3);
+            transition:0.3s;
+        }
+
+        .card:hover{
+            transform:scale(1.05);
+        }
+
+        .card h2{
+            color:#38bdf8;
+        }
+
+        .card p{
+            font-size:24px;
+            font-weight:bold;
+        }
+
+        .chart-container{
+            background:#1e293b;
+            margin-top:40px;
+            padding:30px;
+            border-radius:15px;
+            box-shadow:0px 0px 15px rgba(0,0,0,0.3);
+        }
+
+        .chart-wrapper{
+            width:90%;
+            margin:auto;
+        }
+
+        .pie-wrapper{
+            width:350px;
+            margin:auto;
+        }
+
+        table{
+            width:100%;
+            margin-top:20px;
+            border-collapse:collapse;
+            text-align:center;
+        }
+
+        th{
+            background:#111827;
+            padding:15px;
+        }
+
+        td{
+            padding:15px;
+            border-bottom:1px solid #334155;
+        }
+
+        .button-container{
+            text-align:center;
+            margin-top:40px;
+        }
+
+        .back-btn{
+            display:inline-block;
+            width:220px;
+            margin:10px;
+            text-align:center;
+            padding:15px;
+            background:#38bdf8;
+            color:black;
+            text-decoration:none;
+            border-radius:10px;
+            font-weight:bold;
+            transition:0.3s;
+        }
+
+        .back-btn:hover{
+            background:#0ea5e9;
+            transform:scale(1.05);
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="navbar">
+
+        AI Crime Intelligence Dashboard
+
+    </div>
+
+    <div class="dashboard">
+
+        <!-- Analytics Cards -->
+
+        <div class="cards">
+
+            <div class="card">
+
+                <h2>Predicted State</h2>
+
+                <p>{{ prediction }}</p>
+
+            </div>
+
+            <div class="card">
+
+                <h2>Risk Level</h2>
+
+                <p>{{ risk_level }}</p>
+
+            </div>
+
+            <div class="card">
+
+                <h2>Top Crime</h2>
+
+                <p>{{ top_crime }}</p>
+
+            </div>
+
+            <div class="card">
+
+                <h2>Total Crimes</h2>
+
+                <p>{{ total_crime }}</p>
+
+            </div>
+
+        </div>
+
+        <!-- Bar Chart -->
+
+        <div class="chart-container">
+
+            <h2 style="text-align:center;">
+                Crime Analytics
+            </h2>
+
+            <div class="chart-wrapper">
+
+                <canvas id="crimeChart"></canvas>
+
+            </div>
+
+        </div>
+
+        <!-- Pie Chart -->
+
+        <div class="chart-container">
+
+            <h2 style="text-align:center;">
+                Crime Distribution
+            </h2>
+
+            <div class="pie-wrapper">
+
+                <canvas id="pieChart"></canvas>
+
+            </div>
+
+        </div>
+
+        <!-- India Map -->
+
+        <div class="chart-container">
+
+            <h2 style="text-align:center;">
+                India Crime Intelligence Map
+            </h2>
+
+            <p style="
+            text-align:center;
+            font-size:22px;
+            margin-top:15px;
+            color:#38bdf8;
+            ">
+
+                Predicted High Risk Region:
+
+                <b>{{ prediction }}</b>
+
+            </p>
+
+            <p style="
+            text-align:center;
+            color:#f87171;
+            font-size:20px;
+            margin-top:10px;
+            ">
+
+                Risk Status:
+                {{ risk_level }}
+
+            </p>
+
+            <div style="text-align:center;">
+
+                <img
+                    src="{{ url_for(
+                    'static',
+                    filename='india_map.png'
+                    ) }}"
+
+                    width="450"
+
+                    style="
+                    border-radius:15px;
+                    margin-top:20px;
+                    box-shadow:0px 0px 20px rgba(0,0,0,0.5);
+                    "
+                >
+
+            </div>
+
+        </div>
+
+        <!-- Prediction History -->
+
+        <div class="chart-container">
+
+            <h2 style="text-align:center;">
+                Recent Predictions
+            </h2>
+
+            <table>
+
+                <tr>
+
+                    <th>State</th>
+
+                    <th>Risk</th>
+
+                    <th>Top Crime</th>
+
+                    <th>Time</th>
+
+                </tr>
+
+                {% for item in history %}
+
+                <tr>
+
+                    <td>
+                        {{ item.state }}
+                    </td>
+
+                    <td>
+                        {{ item.risk }}
+                    </td>
+
+                    <td>
+                        {{ item.top_crime }}
+                    </td>
+
+                    <td>
+                        {{ item.time }}
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+        <!-- Buttons -->
+
+        <div class="button-container">
+
+            <a href="/"
+               class="back-btn">
+
+                Go Back
+
+            </a>
+
+            <a href="/download_report"
+               class="back-btn">
+
+                Download AI Report
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        const crimeLabels =
+            {{ labels | tojson }};
+
+        const crimeValues =
+            {{ values | tojson }};
+
+        // Bar Chart
+
+        new Chart(
+
+            document.getElementById(
+                'crimeChart'
+            ),
+
+            {
+
+                type:'bar',
+
+                data:{
+
+                    labels:crimeLabels,
+
+                    datasets:[{
+
+                        label:'Crime Cases',
+
+                        data:crimeValues,
+
+                        borderWidth:1
+
+                    }]
+                },
+
+                options:{
+                    responsive:true
+                }
+            }
+        );
+
+        // Pie Chart
+
+        new Chart(
+
+            document.getElementById(
+                'pieChart'
+            ),
+
+            {
+
+                type:'pie',
+
+                data:{
+
+                    labels:crimeLabels,
+
+                    datasets:[{
+
+                        data:crimeValues
+
+                    }]
+                },
+
+                options:{
+                    responsive:true
+                }
+            }
+        );
+
+    </script>
+
+</body>
+
+</html>

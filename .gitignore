@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+
+crime_model.pkl
+state_encoder.pkl
+location_map.pkl
+
+venv/
+.env
+
+.DS_Store
